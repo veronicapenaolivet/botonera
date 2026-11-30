@@ -150,6 +150,13 @@
       background-color: var(--field); background-size: 0.9rem; background-position: calc(100% - 0.7rem) center; cursor: pointer;
     }
     .grid .sep { grid-column: 1 / -1; margin: 0.8em 0 0; }
+    .bt .favs-link {
+      display: inline-flex; align-items: center; gap: 0.4em; flex: none; margin: 0; height: auto; line-height: 1.6;
+      background: none; border: solid 2px var(--border); border-radius: var(--radius); padding: 0.2em 0.8em;
+      color: var(--muted); font: inherit; font-size: 0.8em; cursor: pointer; box-shadow: none;
+    }
+    .bt .favs-link:hover, .bt .favs-link:focus-visible { border-color: var(--accent); color: var(--accent); }
+    .bt-dialog .lista { margin: 0.8em 0 0; font-size: 0.9em; line-height: 1.6; }
     .grid .sep:first-child { margin-top: 0; }
 
     /* Grilla de botones */
@@ -349,7 +356,12 @@
         <div class="grid" id="recentGrid"></div>
       </div>
       <div id="favSec" hidden>
-        <h3>Favoritos · teclas 1 a 9</h3>
+        <div class="all-head">
+          <h3>Favoritos · teclas 1 a 9</h3>
+          <button class="favs-link" id="favsGuardar" title="Copiá un link con tus favoritos para recuperarlos en otro celular o después de reinstalar">
+            <span class="fa fa-link" aria-hidden="true"></span> Guardar mis favoritos
+          </button>
+        </div>
         <div class="grid" id="favGrid"></div>
       </div>
       <div>
@@ -421,6 +433,16 @@
       <a class="button" id="compDescargar" download hidden><span class="fa fa-download"></span> Descargar el audio</a>
     </div>
     <button class="button cerrar" id="compCerrar">Cancelar</button>
+  </dialog>
+
+  <dialog class="bt-dialog" id="importar">
+    <h2>Cargar favoritos</h2>
+    <p id="impTexto"></p>
+    <p class="lista" id="impLista"></p>
+    <div class="metodos">
+      <button class="button primary" id="impOk"><span class="fa fa-star"></span> Cargar favoritos</button>
+    </div>
+    <button class="button cerrar" id="impCancel">Cancelar</button>
   </dialog>
 
   <dialog class="bt-dialog bt-donaciones" id="donar">
@@ -1070,10 +1092,67 @@ document.addEventListener("keydown", e => {
   }
 });
 
+/* ---------- guardar y cargar favoritos con un link ---------- */
+// Formato: #favs=slug1,slug2,...&usos=slug1:3,slug2:5  (usos = conteo de "Más usados")
+function linkFavoritos() {
+  const u = Object.entries(usos).filter(([sl, n]) => bySlug[sl] && n > 0).map(([sl, n]) => `${sl}:${n}`);
+  return location.origin + location.pathname + "#favs=" + favs.join(",") + (u.length ? "&usos=" + u.join(",") : "");
+}
+async function guardarFavoritos() {
+  const url = linkFavoritos();
+  track("exportar_favoritos", { cantidad: favs.length });
+  const celu = matchMedia("(pointer: coarse)").matches;
+  if (celu && navigator.share) {
+    try { await navigator.share({ title: "Mis favoritos de la botonera", text: "Abrí este link para cargar mis favoritos de la botonera:", url }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url); toast("🔗 Link copiado: guardalo o mandátelo por WhatsApp o mail"); }
+  catch { prompt("Copiá este link y guardalo:", url); }
+}
+let importando = null;
+function abrirImportar(h) {
+  const p = new URLSearchParams(h);
+  const traidos = (p.get("favs") || "").split(",").filter(sl => bySlug[sl]);
+  const nuevos = traidos.filter(sl => !favs.includes(sl));
+  const usosTraidos = {};
+  (p.get("usos") || "").split(",").forEach(par => {
+    const [sl, n] = par.split(":");
+    if (bySlug[sl] && Math.floor(+n) > (usos[sl] || 0)) usosTraidos[sl] = Math.floor(+n);   // solo si suma algo
+  });
+  history.replaceState(null, "", location.pathname + location.search);   // que no vuelva a preguntar al recargar
+  if (!nuevos.length && !Object.keys(usosTraidos).length) {
+    toast(traidos.length ? "⭐ Ya tenés todos esos favoritos" : "Ese link no trae favoritos 😕");
+    return;
+  }
+  importando = { nuevos, usosTraidos };
+  $("impTexto").textContent = nuevos.length
+    ? `Este link trae ${nuevos.length} favorito${nuevos.length > 1 ? "s" : ""} que todavía no tenés. Se suman a los tuyos, no se borra nada.`
+    : "Ya tenés todos estos favoritos. Se va a cargar el orden de \"Más usados\".";
+  const MAX = 12;
+  $("impLista").innerHTML = nuevos.slice(0, MAX).map(sl => `${bySlug[sl].emoji} ${bySlug[sl].name}`).join("<br>")
+    + (nuevos.length > MAX ? `<br>y ${nuevos.length - MAX} más` : "");
+  $("importar").showModal();
+}
+$("favsGuardar").onclick = guardarFavoritos;
+$("impCancel").onclick = () => { importando = null; $("importar").close(); };
+$("impOk").onclick = () => {
+  if (!importando) return;
+  const { nuevos, usosTraidos } = importando;
+  favs = [...favs, ...nuevos]; store.set("favs", favs);
+  for (const [sl, n] of Object.entries(usosTraidos)) usos[sl] = Math.max(usos[sl] || 0, n);
+  store.set("usos", usos);
+  importando = null;
+  $("importar").close();
+  filter = "todos"; query = ""; $("q").value = ""; render();
+  toast(nuevos.length ? `⭐ Listo, se cargaron ${nuevos.length} favorito${nuevos.length > 1 ? "s" : ""}` : "Listo ✅");
+  track("importar_favoritos", { cantidad: nuevos.length });
+};
+
 // link directo: #slug  (también acepta los viejos #botonN)
 function openHash() {
   let h = decodeURIComponent(location.hash.slice(1));
-  if (h === "pedir") { abrirPedir(); return; }   // link del aviso "no lo encontré": abre el formulario
+  if (h === "pedir") { abrirPedir(); return; }
+  if (h.startsWith("favs=")) { abrirImportar(h); return; }   // link de "Guardar mis favoritos"   // link del aviso "no lo encontré": abre el formulario
   const m = h.match(/^boton(\d+)$/);
   if (m) { const old = SONIDOS[SONIDOS.length - +m[1]]; if (old) h = old[0].replace(/_/g, "-"); }
   const s = bySlug[h];
