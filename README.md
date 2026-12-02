@@ -59,7 +59,7 @@ La botonera se puede instalar en el celular, con ícono propio (`iconos/`) y uso
 
 ## Donaciones
 
-El botón **Donar** abre un diálogo con Mercado Pago (https://link.mercadopago.com.uy/vpo). Para sumar PayPal, pegá el link en `PAYPAL_URL` dentro de `index.html`: el botón aparece solo cuando hay link.
+El botón **Donar** abre un diálogo con Mercado Pago (https://mpago.la/pos/41739520). Para sumar PayPal, pegá el link en `PAYPAL_URL` dentro de `index.html`: el botón aparece solo cuando hay link.
 
 ## Métricas (GA4)
 
