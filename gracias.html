@@ -1,0 +1,157 @@
+<!DOCTYPE HTML>
+<html lang="es">
+<head>
+  <title>¡Gracias! · La botonera</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gracias por colaborar con la botonera">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="images/favicon.png">
+  <meta name="theme-color" content="#49bf9d">
+
+  <!-- Google Analytics 4 (el mismo ID que la botonera) -->
+  <script>
+    const GA_ID = "G-DMPBY78YR3";
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    if (/^G-[A-Z0-9]+$/.test(GA_ID)) {
+      const sc = document.createElement("script");
+      sc.async = true; sc.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+      document.head.appendChild(sc);
+      gtag("js", new Date());
+      gtag("config", GA_ID);
+    }
+  </script>
+
+  <!-- Estética del sitio (plantilla Strata) -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/fontawesome.css">
+  <link rel="stylesheet" href="../assets/css/brands.css">
+  <link rel="stylesheet" href="../assets/css/solid.css">
+
+  <style>
+    :root {
+      --accent: #49bf9d;
+      --heading: #787878;
+      --muted: #6b6b6b;
+      --border: #efefef;
+      --field: #f7f7f7;
+      --radius: 0.35em;
+    }
+    .gr-portada {
+      height: 11em; margin: 0 0 1.6em; border-radius: var(--radius);
+      background: #f5c400 url("../images/11.png") center 45% / cover no-repeat;
+    }
+    @media screen and (max-width: 736px) { .gr-portada { height: 8em; margin-bottom: 1.2em; } }
+    .gr { max-width: 36em; }
+    .gr .emoji { font-size: 3.2em; line-height: 1; margin: 0 0 0.3em; }
+    .gr h2 { margin: 0 0 0.6em; }
+    .gr p { color: var(--muted); }
+    .gr .acciones { display: flex; flex-wrap: wrap; gap: 0.8em; margin: 1.6em 0 0; }
+    .gr .acciones .button { margin: 0; font-family: inherit; font-size: inherit; }
+    .gr .acciones .button .fa { margin-right: 0.4em; }
+    .gr .firma { margin-top: 2em; font-size: 0.9em; }
+    .gr [hidden] { display: none !important; }
+    @media screen and (max-width: 480px) { .gr .acciones .button { width: 100%; } }
+  </style>
+</head>
+<body class="is-preload">
+
+  <!-- Header (igual que el resto del sitio) -->
+  <header id="header">
+    <div class="inner">
+      <a href="https://veronicapenaolivet.com" class="image avatar"><img src="../images/avatar.jpg" alt="avatar"></a>
+      <h1>Hola, soy <strong>Verónica</strong></h1><br>
+      <h1>Hice esta botonera para lxs pibxs de la oficina.</h1>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <div id="main">
+    <section class="gr">
+      <div class="gr-portada" role="img" aria-label="Cassette sobre fondo amarillo"></div>
+
+      <!-- Pago aprobado (o sin datos de Mercado Pago): agradecimiento -->
+      <div id="ok">
+        <p class="emoji" aria-hidden="true">💚</p>
+        <header class="major"><h2>¡Gracias totales!</h2></header>
+        <p>Tu colaboración llegó y me alegró el día. Con esto la botonera sigue gratis, sin publicidad y sumando audios nuevos.</p>
+        <p>Cada vez que alguien en la oficina toque un botón, un pedacito de esa risa va a ser gracias a vos. 🎶</p>
+        <div class="acciones">
+          <a class="button primary" href="./"><span class="fa fa-arrow-left"></span>Volver a la botonera</a>
+          <button class="button" id="sonar"><span class="fa fa-play"></span>Gracias totales</button>
+        </div>
+      </div>
+
+      <!-- Pago pendiente o en proceso -->
+      <div id="pendiente" hidden>
+        <p class="emoji" aria-hidden="true">⏳</p>
+        <header class="major"><h2>¡Gracias! Tu pago está en proceso</h2></header>
+        <p>Mercado Pago todavía lo está procesando. No tenés que hacer nada más: cuando se acredite, te llega la confirmación por mail.</p>
+        <p>Igual ya te lo agradezco de corazón. 💚</p>
+        <div class="acciones">
+          <a class="button primary" href="./"><span class="fa fa-arrow-left"></span>Volver a la botonera</a>
+        </div>
+      </div>
+
+      <!-- Pago rechazado o cancelado -->
+      <div id="fallo" hidden>
+        <p class="emoji" aria-hidden="true">😕</p>
+        <header class="major"><h2>El pago no se completó</h2></header>
+        <p>Parece que hubo un problema y no se pudo hacer el pago. No se te cobró nada.</p>
+        <p>Si querés, podés intentarlo de nuevo. ¡Gracias por la intención igual!</p>
+        <div class="acciones">
+          <a class="button primary" href="https://link.mercadopago.com.uy/vpo" target="_blank" rel="noopener"><span class="fa fa-redo"></span>Intentar de nuevo</a>
+          <a class="button" href="./"><span class="fa fa-arrow-left"></span>Volver a la botonera</a>
+        </div>
+      </div>
+
+      <p class="firma">— Vero</p>
+    </section>
+  </div>
+
+  <!-- Footer (igual que el resto del sitio) -->
+  <footer id="footer">
+    <div class="inner">
+      <ul class="icons">
+        <li><a href="https://www.linkedin.com/in/veronicapenaolivet/" class="icon brands fa-linkedin" target="_blank" rel="noopener"><span class="label">LinkedIn</span></a></li>
+        <li><a href="https://twitter.com/veropenaolivet" class="icon brands fa-twitter" target="_blank" rel="noopener"><span class="label">Twitter</span></a></li>
+        <li><a href="https://wa.me/59899985461" class="icon brands fa-whatsapp" target="_blank" rel="noopener"><span class="label">WhatsApp</span></a></li>
+        <li><a href="https://t.me/mdnss" class="icon brands fa-telegram" target="_blank" rel="noopener"><span class="label">Telegram</span></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Scripts de la plantilla del sitio -->
+  <script src="../assets/js/jquery.min.js"></script>
+  <script src="../assets/js/jquery.poptrox.min.js"></script>
+  <script src="../assets/js/browser.min.js"></script>
+  <script src="../assets/js/breakpoints.min.js"></script>
+  <script src="../assets/js/util.js"></script>
+  <script src="../assets/js/main.js"></script>
+
+  <script>
+    // Mercado Pago, al volver, agrega datos en la dirección: ?collection_status=approved (o status=...).
+    // Sin esos datos (alguien entra directo) se muestra el agradecimiento.
+    const q = new URLSearchParams(location.search);
+    const estado = (q.get("collection_status") || q.get("status") || "").toLowerCase();
+    const vista = ["pending", "in_process", "in_mediation", "authorized"].includes(estado) ? "pendiente"
+      : ["rejected", "cancelled", "failure", "null"].includes(estado) ? "fallo"
+      : "ok";
+    for (const id of ["ok", "pendiente", "fallo"]) document.getElementById(id).hidden = id !== vista;
+    if (vista === "pendiente") document.title = "Pago en proceso · La botonera";
+    if (vista === "fallo") document.title = "Pago no completado · La botonera";
+    try { gtag("event", "donacion_vuelta", { estado: estado || "sin_dato" }); } catch {}
+
+    // Botón "Gracias totales": suena el audio de Cerati de la botonera
+    const BASE = /veronicapenaolivet\.com$/.test(location.hostname)
+      ? "audios/" : "https://veronicapenaolivet.com/botonera/audios/";
+    let audio;
+    document.getElementById("sonar").onclick = () => {
+      audio = audio || new Audio(BASE + "graciastotales.mp3");
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    };
+  </script>
+</body>
+</html>

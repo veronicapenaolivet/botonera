@@ -6,7 +6,7 @@
  *   en segundo plano.
  * - Si cambiás este archivo, subí el número de VERSION para que se renueve.
  */
-const VERSION = "botonera-v1";
+const VERSION = "botonera-v2";
 
 const BASICOS = [
   "./",
@@ -79,10 +79,13 @@ async function paginaPrimeroRed(req) {
       fetch(req),
       new Promise((_, rej) => setTimeout(() => rej(new Error("lento")), 4000)),
     ]);
-    if (res.ok) cache.put("./", res.clone());
+    // Solo la botonera se guarda como "./"; otras páginas (como gracias.html) con su propia dirección.
+    const esInicio = new URL(req.url).pathname === new URL("./", self.location).pathname
+      || /\/index\.html$/.test(new URL(req.url).pathname);
+    if (res.ok) cache.put(esInicio ? "./" : req.url.split("?")[0], res.clone());
     return res;
   } catch {
-    return (await cache.match("./")) || (await cache.match(req)) || Response.error();
+    return (await cache.match(req.url.split("?")[0])) || (await cache.match("./")) || Response.error();
   }
 }
 
