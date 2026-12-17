@@ -637,8 +637,9 @@ const SONIDOS = [
 
 /* =====================================================================
    AUDIOS REEMPLAZADOS — si cambiás el mp3 de un botón que ya existía,
-   subí acá su número (o agregalo con 2). Así los celulares y la app
-   bajan el audio nuevo en vez de seguir usando el que tenían guardado.
+   subí acá su número (o agregalo con 2) y guardá el archivo nuevo como
+   "archivo-vN.mp3" (ej. suena-v2.mp3). Con otro nombre de archivo, ni
+   los celulares ni el servidor pueden seguir usando el audio viejo.
    ===================================================================== */
 const REEMPLAZADOS = {
   ahivaunadistinta: 2,
@@ -653,7 +654,7 @@ const REEMPLAZADOS = {
 };
 function urlAudio(s) {
   const v = REEMPLAZADOS[s.file];
-  return BASE + s.file + ".mp3" + (v ? "?v=" + v : "");
+  return BASE + s.file + (v ? "-v" + v : "") + ".mp3";   // ej. audios/suena-v2.mp3
 }
 
 /* =====================================================================
