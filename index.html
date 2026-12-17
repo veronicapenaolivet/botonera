@@ -636,6 +636,27 @@ const SONIDOS = [
 ];
 
 /* =====================================================================
+   AUDIOS REEMPLAZADOS — si cambiás el mp3 de un botón que ya existía,
+   subí acá su número (o agregalo con 2). Así los celulares y la app
+   bajan el audio nuevo en vez de seguir usando el que tenían guardado.
+   ===================================================================== */
+const REEMPLAZADOS = {
+  ahivaunadistinta: 2,
+  aaaaah: 2,
+  avergronesisabes: 2,
+  bartoleo: 2,
+  miradequienteburlaste: 2,
+  moriaeldecoradosecalla: 2,
+  quericojamoncito: 2,
+  suena: 2,
+  theshellattack: 2,
+};
+function urlAudio(s) {
+  const v = REEMPLAZADOS[s.file];
+  return BASE + s.file + ".mp3" + (v ? "?v=" + v : "");
+}
+
+/* =====================================================================
    FRASES OCULTAS — lo que dice cada audio. No se ve en el botón, pero el
    buscador lo encuentra (ej. buscar "silvia" muestra "La peor de las ondas").
    "archivo (sin .mp3)": "lo que dice el audio, palabras clave, apodos...",
@@ -877,7 +898,7 @@ function play(slug) {
   if (!overlap) stopAll();
   let a = audios.get(slug);
   if (!a) {
-    a = new Audio(BASE + s.file + ".mp3");
+    a = new Audio(urlAudio(s));
     a.preload = "auto";
     a.addEventListener("ended", () => { stop(slug); avisar(`Terminó ${s.name}`); });
     audios.set(slug, a);
@@ -965,7 +986,7 @@ function nombreArchivo(s) { return s.name.replace(/[^\p{L}\p{N} ]+/gu, "").trim(
 async function bajarAudio(slug) {
   if (archivos.has(slug)) return archivos.get(slug);
   const s = bySlug[slug];
-  const blob = await (await fetch(BASE + s.file + ".mp3")).blob();
+  const blob = await (await fetch(urlAudio(s))).blob();
   const file = new File([blob], nombreArchivo(s), { type: "audio/mpeg" });
   archivos.set(slug, file);
   return file;
@@ -976,7 +997,7 @@ function abrirCompartir(slug) {
   $("compSonido").textContent = s.emoji + " " + s.name;
   $("compAudio").hidden = !puedeMandarAudio;
   $("compDescargar").hidden = puedeMandarAudio;
-  $("compDescargar").href = BASE + s.file + ".mp3";
+  $("compDescargar").href = urlAudio(s);
   $("compDescargar").setAttribute("download", nombreArchivo(s));
   $("compartir").showModal();
   if (puedeMandarAudio) bajarAudio(slug).catch(() => {});   // se baja ya, así compartir es instantáneo
@@ -993,7 +1014,7 @@ $("compDescargar").onclick = async e => {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     toast("⬇️ Descargando el audio");
-  } catch { location.href = BASE + bySlug[sl].file + ".mp3"; }   // último recurso: abrir el mp3
+  } catch { location.href = urlAudio(bySlug[sl]); }   // último recurso: abrir el mp3
   $("compartir").close();
   track("compartir", { sonido: bySlug[sl].name, metodo: "descarga" });
 };
@@ -1289,7 +1310,7 @@ if ("serviceWorker" in navigator) {
     // Instalada como app: guardar todos los audios para usarla sin internet.
     if (!esApp) return;
     navigator.serviceWorker.ready.then(reg => reg.active && reg.active.postMessage({
-      tipo: "guardar-audios", urls: sounds.map(s => new URL(BASE + s.file + ".mp3", location.href).href),
+      tipo: "guardar-audios", urls: sounds.map(s => new URL(urlAudio(s), location.href).href),
     }));
   }).catch(() => {});
 }

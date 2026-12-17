@@ -9,6 +9,7 @@ Sonidos para la oficina. En vivo en https://veronicapenaolivet.com/botonera/
 - Opción para superponer sonidos o reproducir de a uno
 - Barra de progreso dentro de cada botón; tocar un sonido que está sonando lo pausa y otro toque lo sigue desde ahí
 - ⭐ Favoritos (teclas `1`–`9`) y 🕘 últimos usados, guardados en el navegador
+- 🔁 Si reemplazás el mp3 de un botón que ya existía, sumá (o subí) su número en `REEMPLAZADOS` dentro de `index.html`: así los celulares y la app bajan el audio nuevo en vez del que tenían guardado
 - 💚 `gracias.html`: página de agradecimiento a la que vuelve Mercado Pago después de una donación (muestra un mensaje distinto si el pago quedó pendiente o no se completó)
 - 🔗 "Guardar mis favoritos": un link con los favoritos (y el conteo de más usados) para recuperarlos en otro celular o después de reinstalar. Al abrirlo, la botonera pregunta si cargarlos y los suma a los que ya hay
 - ↕️ Ordenar por más recientes, más usados (lo que más tocó cada persona, guardado en su navegador) o categoría

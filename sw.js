@@ -6,7 +6,7 @@
  *   en segundo plano.
  * - Si cambiás este archivo, subí el número de VERSION para que se renueve.
  */
-const VERSION = "botonera-v2";
+const VERSION = "botonera-v3";
 
 const BASICOS = [
   "./",
@@ -103,7 +103,7 @@ async function guardadoYActualizar(req) {
 // así que respondemos el pedazo pedido.
 async function audio(req) {
   const cache = await caches.open(VERSION);
-  const clave = req.url.split("?")[0];
+  const clave = req.url;   // incluye ?v=N: un audio reemplazado se guarda como uno nuevo
   let res = await cache.match(clave);
   if (res) {
     fetch(clave).then(r => r.ok && cache.put(clave, r)).catch(() => {});   // actualizar en segundo plano
