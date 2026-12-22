@@ -1,4 +1,5 @@
 # Cada push a main actualiza la carpeta de este repo en Hostinger.
+# Si el servidor no responde, espera y reintenta (hasta 3 intentos).
 name: Deploy a Hostinger
 on:
   push:
@@ -8,12 +9,63 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: appleboy/ssh-action@v1
+      - name: Publicar (intento 1)
+        id: intento1
+        continue-on-error: true
+        uses: appleboy/ssh-action@v1
         with:
           host: 195.35.10.128
           port: 65002
           username: u786237644
           key: ${{ secrets.HOSTINGER_KEY }}
+          timeout: 60s
+          script: |
+            set -e
+            D=~/domains/veronicapenaolivet.com/public_html/botonera
+            R=git@github.com:veronicapenaolivet/botonera.git
+            mkdir -p "$D" && cd "$D"
+            # Si la carpeta todavía no es un repo, la convierte (sin borrar nada)
+            if [ ! -d .git ]; then git init -q && git remote add origin "$R"; fi
+            git remote set-url origin "$R"
+            git fetch origin main
+            git reset --hard origin/main
+      - name: Esperar antes de reintentar
+        if: steps.intento1.outcome == 'failure'
+        run: sleep 30
+      - name: Publicar (intento 2)
+        id: intento2
+        if: steps.intento1.outcome == 'failure'
+        continue-on-error: true
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 195.35.10.128
+          port: 65002
+          username: u786237644
+          key: ${{ secrets.HOSTINGER_KEY }}
+          timeout: 60s
+          script: |
+            set -e
+            D=~/domains/veronicapenaolivet.com/public_html/botonera
+            R=git@github.com:veronicapenaolivet/botonera.git
+            mkdir -p "$D" && cd "$D"
+            # Si la carpeta todavía no es un repo, la convierte (sin borrar nada)
+            if [ ! -d .git ]; then git init -q && git remote add origin "$R"; fi
+            git remote set-url origin "$R"
+            git fetch origin main
+            git reset --hard origin/main
+      - name: Esperar antes del último intento
+        if: steps.intento1.outcome == 'failure' && steps.intento2.outcome == 'failure'
+        run: sleep 90
+      - name: Publicar (intento 3)
+        id: intento3
+        if: steps.intento1.outcome == 'failure' && steps.intento2.outcome == 'failure'
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 195.35.10.128
+          port: 65002
+          username: u786237644
+          key: ${{ secrets.HOSTINGER_KEY }}
+          timeout: 60s
           script: |
             set -e
             D=~/domains/veronicapenaolivet.com/public_html/botonera
